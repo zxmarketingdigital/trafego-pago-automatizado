@@ -25,13 +25,26 @@ Usa o token do System User (Via B da Etapa 1) que está em `<pasta do projeto>/c
 1. Confira que existe `<pasta do projeto>/scripts/meta/meta_publicar.py`. Se não, rode (da pasta do repositório) `python3 setup/setup_acoes_meta.py`: ele só copia scripts e confere a conexão, não altera nada na conta Meta.
 2. Página do Facebook: se `META_PAGE_ID` estiver vazio no `meta.env`, liste as páginas que o token enxerga, só leitura: `GET https://graph.facebook.com/v21.0/me/accounts?fields=id,name` (mesma versão do `GRAPH_BASE` de `fetch_metrics.py`) com o mesmo `META_ACCESS_TOKEN`, lido do `meta.env` dentro do próprio comando, sem exibi-lo na tela nem no chat. Se vier vazio, peça ao aluno o ID da página. Se houver mais de uma, mostre a lista numerada, e grave a escolhida em `META_PAGE_ID`.
 3. Pixel: mesmo passo 3 do item 1 abaixo, pela Graph API direta.
-4. Os comandos a seguir rodam em `<pasta do projeto>/scripts/meta`. Faça as perguntas da seção 2 e monte o `campanha.json` com `python3 meta_publicar.py --exemplo > campanha.json`. Objetivo: `[1] Captar leads` → `leads` (conversão no site, com pixel) · `[3] Vender direto` → `vendas` · tráfego para o site → `trafego`.
+4. Os comandos a seguir rodam em `<pasta do projeto>/scripts/meta`. Neste caminho, NÃO use as perguntas da seção 2 nem as seções 1, 3 e 5 (elas são do MCP). Pergunte assim:
+   ```
+   1) O QUE você quer?
+      [1] Levar visitas para o seu site            → trafego
+      [2] Captar leads no seu site (com pixel)      → leads
+      [3] Vender direto no site/checkout (pixel)    → vendas
+      (Formulário instantâneo da Meta e conversa no WhatsApp/Direct
+       não estão disponíveis aqui; veja o passo 6.)
+   2) QUANTO investir POR DIA?
+   3) PRA QUEM mostrar? (países, idade, gênero, interesses)
+   4) QUAL CRIATIVO? Caminho de uma imagem (.jpg/.png) ou vídeo (.mp4/.mov),
+      com o texto, o título, o link de destino e o botão. É obrigatório aqui.
+   ```
+   Depois monte o `campanha.json` com `python3 meta_publicar.py --exemplo > campanha.json`.
 5. Mostre o resumo sem criar nada (`python3 meta_publicar.py campanha.json`) e só crie com o sim do aluno (`--confirmar`). Tudo nasce PAUSADO, como no fluxo pelo MCP. Os detalhes estão na skill `meta-publicar-criativo`, que é o mesmo script.
 6. **O que só existe pelo MCP:** formulário instantâneo (lead form da Meta), `[2] Levar pra conversa` (WhatsApp/Direct) e criar sem criativo (`pular`). Sem MCP, diga isso ao aluno com clareza e ofereça: (a) a mesma campanha com destino para o site (`trafego`/`leads`), ou (b) criar essa parte no Gerenciador de Anúncios, ou (c) rodar esta skill no Claude Code, onde o MCP funciona. Nunca diga que criou o que não criou.
 
-## Fluxo
+## Fluxo pelo MCP (Claude Code com `mcp__meta-official__*` autenticado)
 
-### 1. Lookup automático de contexto
+### 1. Lookup automático de contexto (caminho MCP)
 
 ANTES de pedir input ao aluno, descobre:
 
@@ -46,7 +59,7 @@ ANTES de pedir input ao aluno, descobre:
    - **Lookalike** (parecido com compradores): chama `GET /act_<id>/customaudiences?fields=id,name,subtype` filtra `LOOKALIKE`
    - **Custom** (lista do seu CRM): lista `customaudiences` filtra `CUSTOM`
 
-### 2. Perguntas ao aluno (linguagem comercial)
+### 2. Perguntas ao aluno (linguagem comercial, caminho MCP)
 
 ```
 Vamos criar sua campanha. Te pergunto 4 coisas e monto tudo.
@@ -74,7 +87,7 @@ Vamos criar sua campanha. Te pergunto 4 coisas e monto tudo.
    - OU diga "pular" pra criar com placeholder
 ```
 
-### 3. Suporte a criativo local (imagem ou vídeo)
+### 3. Suporte a criativo local (imagem ou vídeo, caminho MCP)
 
 Detecta extensão:
 
@@ -97,7 +110,7 @@ Se aluno disser "essa imagem aqui no chat" / "use a foto que mandei":
 
 NÃO tente automatizar — instrua aluno a fornecer caminho/URL.
 
-### 5. Criação no Meta
+### 5. Criação no Meta (caminho MCP; sem MCP a criação é só pelo `meta_publicar.py` da seção 0)
 
 Sequência de tool calls:
 

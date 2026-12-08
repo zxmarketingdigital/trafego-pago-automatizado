@@ -1,6 +1,6 @@
 ---
 name: meta-budget-optimizer
-description: "Realoca budget entre campanhas Meta com base na eficiência do KPI primário do aluno. Recebe orçamento total diário e devolve plano de redistribuição (campanha-por-campanha) + comandos prontos via mcp__meta-official__ads_update_entity. Use SEMPRE que o aluno disser: realocar budget meta, otimizar verba, escalar orcamento, redistribuir gasto, plano de budget, otimizar budget meta, alocar verba meta."
+description: "Realoca budget entre campanhas Meta com base na eficiência do KPI primário do aluno. Recebe orçamento total diário e devolve plano de redistribuição (campanha-por-campanha) + comandos prontos (meta_acoes.py orcamento, que funciona no Claude Code e no Codex). Use SEMPRE que o aluno disser: realocar budget meta, otimizar verba, escalar orcamento, redistribuir gasto, plano de budget, otimizar budget meta, alocar verba meta."
 model: sonnet
 effort: high
 ---
@@ -55,15 +55,13 @@ Plano de realocação de budget entre campanhas ativas baseado em performance.
 
 ## Comandos para aplicar
 
-```bash
-# Lookalike 1% Lead
-mcp__meta-official__ads_update_entity(
-  entity_id="120210xxxxx",
-  entity_type="campaign",
-  daily_budget=8000  # em centavos
-)
+Funcionam no Claude Code e no Codex (pela Graph API, com o token do projeto) e rodam em `<pasta do projeto>/scripts/meta` (se o `meta_acoes.py` não estiver lá, rode `python3 setup/setup_acoes_meta.py` da pasta do repositório). O valor é o orçamento diário na moeda da conta (80 = R$80 por dia numa conta em reais); o script converte para o formato da Meta. Cada comando só mostra o plano antes → depois; aplica só com `--confirmar`.
 
-# ... (um por campanha alterada)
+```bash
+# Lookalike 1% Lead: R$50 → R$80
+python3 meta_acoes.py orcamento 120210xxxxx 80
+
+# ... (um por campanha alterada; em CBO use o ID da campanha, em ABO o do conjunto)
 ```
 
 ## Recomendações
@@ -77,6 +75,7 @@ mcp__meta-official__ads_update_entity(
 
 - Nunca aplique automaticamente — só gere os comandos prontos
 - Para aplicar, use a skill `meta-acoes-campanha` (`python3 meta_acoes.py orcamento <id> <valor>`): ela mostra o plano antes→depois, só aplica com `--confirmar` e registra a mudança para desfazer
-- Sempre confirme com o aluno antes de invocar `ads_update_entity`
+- Sempre confirme com o aluno antes de aplicar (rode sem `--confirmar`, mostre o plano, aplique com o sim dele)
+- No Claude Code, com o MCP da Meta autenticado, também dá para aplicar por `mcp__meta-official__ads_update_entity` (valor em centavos). No Codex o MCP da Meta não conecta: use sempre o `meta_acoes.py`
 - Se campanha tem CBO (Campaign Budget Optimization), edite o budget do campaign; se ABO, edite ad set
 - Mostre sempre o delta percentual + razão por trás

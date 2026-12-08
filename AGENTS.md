@@ -81,10 +81,10 @@ Apos o script terminar:
 Autenticacao OAuth com o servidor MCP oficial do Meta (`mcp.facebook.com/ads`) — da ao Codex acesso direto a Graph API do Meta com suas permissoes.
 
 ### Para que serve
-Sem isso, nada funciona. O MCP oficial e a unica fonte de verdade para criar campanhas, ler insights e ajustar budget.
+Sem a conexao com a Meta, nada funciona. No Claude Code ela e feita pelo MCP oficial (Via A). No Codex, a Meta nao libera esse MCP, e a conexao e o token de System User (Via B): tudo roda pela Graph API com os scripts do projeto.
 
 ### Como voce vai usar no dia-a-dia
-Conecta uma vez. Token persiste em `~/.Codex.json`. Renova automaticamente.
+Conecta uma vez. Pela Via A (Claude Code, MCP oficial), o token persiste em `~/.Codex.json` e renova automaticamente. Pela Via B (Codex, ou quando a Via A falha), o token fica em `meta.env` e vale pelo prazo escolhido ao gerá-lo; quando expirar ou for invalidado, rode `python3 setup/setup_meta_oauth.py --renew`.
 
 ### Pronto para instalar?
 > Aguarde o aluno confirmar antes de executar.
@@ -97,9 +97,9 @@ Execute: `python3 setup/setup_meta_oauth.py` (imprime fluxo de 2 vias)
 Antes da Via A, confira se o servidor já está registrado. Se `mcp__meta-official__authenticate` não existir na sessão, registre e reinicie:
 
 - Claude Code: `claude mcp add --transport http --scope user meta-official https://mcp.facebook.com/ads` → saia (`/exit`) e abra o `claude` de novo nesta pasta.
-- Codex: `codex mcp add meta-official --url https://mcp.facebook.com/ads` → `codex mcp login meta-official` → abra o `codex` de novo nesta pasta.
+- Codex: **pule a Via A e vá direto para a Via B.** A Meta não libera o MCP oficial para o Codex: `codex mcp login meta-official` volta `Dynamic registration is not available for this client` (verificado em 08/12/2026). Não é erro do aluno, e tentar de novo não resolve. No Codex tudo funciona pela Graph API com o token da Via B: métricas, dashboards, relatórios, criar campanha (`meta-campaign-launcher` / `meta-publicar-criativo`) e pausar, ativar e mudar orçamento (`meta-acoes-campanha`).
 
-Confirme com `claude mcp list` (ou `codex mcp list`): `meta-official` tem que aparecer. Sem esse passo a Via A falha com "tool não encontrada".
+Confirme com `claude mcp list`: `meta-official` tem que aparecer. Sem esse passo a Via A falha com "tool não encontrada".
 
 **Via A — MCP oficial (preferida):**
 - Disparar `mcp__meta-official__authenticate`
@@ -110,7 +110,7 @@ Confirme com `claude mcp list` (ou `codex mcp list`): `meta-official` tem que ap
 
 **Via B — System User Token (fallback obrigatório se Via A falhar):**
 
-Se `mcp__meta-official__authenticate` retornar `redirect_uris not registered` OU `ads_get_ad_accounts` voltar lista vazia, use Via B:
+Use Via B se: está no **Codex**; `mcp__meta-official__authenticate` (ou o login do MCP) retornar `redirect_uris not registered` ou `Dynamic registration is not available for this client`; ou `ads_get_ad_accounts` voltar lista vazia:
 
 ```bash
 python3 setup/setup_meta_oauth.py --renew
@@ -326,7 +326,7 @@ Diz no chat: "criar campanha de lead, R$30/dia, audiencia interesse marketing di
 
 3. Pergunte ao aluno o criativo: URL, caminho local (`.png/.jpg/.mp4/.mov`) ou "pular". Skill faz upload (`/adimages` ou `/advideos` + thumbnail via ffmpeg).
 
-4. Cria via `mcp__meta-official__ads_create_campaign + ads_create_ad_set + ads_create_ad`. Status sempre PAUSED.
+4. Cria via `mcp__meta-official__ads_create_campaign + ads_create_ad_set + ads_create_ad` (Claude Code com o MCP). Sem o MCP (Codex), a skill cria pela Graph API com `meta_publicar.py` e precisa de uma imagem ou vídeo (não existe "pular" nesse caminho): se o aluno não tiver criativo, avise que a campanha de teste fica para quando houver uma arte. Status sempre PAUSED.
 
 5. Após criar, marque progresso:
    `python3 setup/setup_e6_test_campaign.py --mark-done <campaign_id>`
@@ -425,7 +425,7 @@ Decisoes de escala e budget viram comando de chat. Voce le o output, valida e ap
 3. Se contagem ≥ 1:
    - Invoque `meta-performance-analyzer` na janela 7d → top SCALE/KILL/KEEP.
    - Se houver campanhas ACTIVE, invoque `meta-budget-optimizer` com budget total = soma dos `daily_budget` atuais.
-   - Mostre outputs. Pergunte se aluno quer aplicar 1 mudança via `mcp__meta-official__ads_update_entity`.
+   - Mostre outputs. Pergunte se aluno quer aplicar 1 mudança via `python3 <pasta do projeto>/scripts/meta/meta_acoes.py orcamento <id> <valor>` (instale antes com `python3 setup/setup_acoes_meta.py` se não existir; mostra o plano; aplica com `--confirmar`; funciona no Claude Code e no Codex).
 
 4. Marque progresso:
    `python3 setup/setup_e8_test_analyzer.py --mark-done`
@@ -563,7 +563,7 @@ Nos vemos no proximo setup!
 - **Dashboards JSON:** `~/.operacao-ia/dashboards/paid-traffic-{4,7,14,30}d.json`
 - **Dashboard HTML:** servido em `http://localhost:8888/paid-traffic-dashboard-7d.html`
 - **Skills:** `~/.Codex/skills/{agente-trafego-pago,meta-*}/`
-- **MCP usado:** `mcp__meta-official__*` (oficial Meta — `mcp.facebook.com/ads`)
+- **MCP usado:** `mcp__meta-official__*` (oficial Meta — `mcp.facebook.com/ads`), so no Claude Code. No Codex tudo vai pela Graph API com o token de `meta.env`.
 - **Token Meta:** `META_ACCESS_TOKEN` em `meta.env` (chmod 600). Fonte de verdade pro fetcher autônomo. Renovação: `setup_meta_oauth.py --renew`.
 - **Acoes na Meta (bonus):** `python3 setup/setup_acoes_meta.py` instala `meta_acoes.py` e `meta_publicar.py` em `<projeto>/scripts/meta/`; registro de mudancas em `<projeto>/logs/meta-acoes.jsonl`. Sem `--confirmar` nada e alterado.
 - **Uninstall:** `python3 setup/setup_uninstall.py` — opção [A] mantém skills, [B] remove tudo.

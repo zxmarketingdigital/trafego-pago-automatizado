@@ -9,7 +9,25 @@ effort: high
 
 # meta-campaign-launcher
 
-Cria campanha Meta ADS em DRAFT (PAUSED) via MCP oficial. Aluno só conversa em linguagem comercial — skill descobre IDs (página FB, pixel, audiência) automaticamente.
+Cria campanha Meta ADS em DRAFT (PAUSED). Aluno só conversa em linguagem comercial — skill descobre IDs (página FB, pixel, audiência) automaticamente. Funciona no Claude Code e no Codex, em Mac, Windows e Linux (no Windows use `python` no lugar de `python3`).
+
+## 0. Qual caminho usar (decida ANTES de perguntar qualquer coisa)
+
+- **Ferramentas `mcp__meta-official__*` disponíveis e autenticadas nesta sessão** (normal no Claude Code) → siga o fluxo abaixo pelo MCP.
+- **Sem o MCP da Meta** → use a Graph API pelos scripts do projeto, sem parar o aluno. Isso acontece:
+  - sempre no **Codex**: a Meta só libera o MCP oficial para alguns clientes, e o login do Codex volta `Dynamic registration is not available for this client`. Não é erro do aluno nem da instalação, e tentar de novo não resolve;
+  - no Claude Code, quando a autenticação do MCP falha ou `ads_get_ad_accounts` volta vazio.
+
+### Caminho Graph API (sem MCP)
+
+Usa o token do System User (Via B da Etapa 1) que está em `<pasta do projeto>/config/meta.env`. Nunca mostre o token.
+
+1. Confira que existe `<pasta do projeto>/scripts/meta/meta_publicar.py`. Se não, rode (da pasta do repositório) `python3 setup/setup_acoes_meta.py`: ele só copia scripts e confere a conexão, não altera nada na conta Meta.
+2. Página do Facebook: se `META_PAGE_ID` estiver vazio no `meta.env`, liste as páginas que o token enxerga, só leitura: `GET https://graph.facebook.com/v21.0/me/accounts?fields=id,name` (mesma versão do `GRAPH_BASE` de `fetch_metrics.py`) com o mesmo `META_ACCESS_TOKEN`, lido do `meta.env` dentro do próprio comando, sem exibi-lo na tela nem no chat. Se vier vazio, peça ao aluno o ID da página. Se houver mais de uma, mostre a lista numerada, e grave a escolhida em `META_PAGE_ID`.
+3. Pixel: mesmo passo 3 do item 1 abaixo, pela Graph API direta.
+4. Os comandos a seguir rodam em `<pasta do projeto>/scripts/meta`. Faça as perguntas da seção 2 e monte o `campanha.json` com `python3 meta_publicar.py --exemplo > campanha.json`. Objetivo: `[1] Captar leads` → `leads` (conversão no site, com pixel) · `[3] Vender direto` → `vendas` · tráfego para o site → `trafego`.
+5. Mostre o resumo sem criar nada (`python3 meta_publicar.py campanha.json`) e só crie com o sim do aluno (`--confirmar`). Tudo nasce PAUSADO, como no fluxo pelo MCP. Os detalhes estão na skill `meta-publicar-criativo`, que é o mesmo script.
+6. **O que só existe pelo MCP:** formulário instantâneo (lead form da Meta), `[2] Levar pra conversa` (WhatsApp/Direct) e criar sem criativo (`pular`). Sem MCP, diga isso ao aluno com clareza e ofereça: (a) a mesma campanha com destino para o site (`trafego`/`leads`), ou (b) criar essa parte no Gerenciador de Anúncios, ou (c) rodar esta skill no Claude Code, onde o MCP funciona. Nunca diga que criou o que não criou.
 
 ## Fluxo
 

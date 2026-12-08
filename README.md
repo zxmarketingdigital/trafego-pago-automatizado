@@ -6,7 +6,7 @@ Conecte seu gerenciador de anúncios do Meta ao Claude Code e automatize a opera
 
 - macOS (recomendado), Windows 10/11 nativo ou Linux. No Windows, os comandos usam `python` em vez de `python3` (lá `python3` é o atalho da Microsoft Store).
 - Python 3.9+
-- Claude Code com MCP oficial Meta disponível (`mcp__meta-official__*`, endereço `mcp.facebook.com/ads`) — a Etapa 1 do setup conecta por OAuth automaticamente
+- Claude Code ou Codex. No Claude Code, a Etapa 1 conecta o MCP oficial da Meta (`mcp.facebook.com/ads`) por OAuth. No Codex, a Meta não libera esse MCP (o login volta `Dynamic registration is not available for this client`), então a Etapa 1 usa o token de System User e tudo roda pela Graph API: métricas, dashboards, relatórios, criar campanha e ajustar orçamento
 - Conta Meta Business + Ad Account ativa
 
 ## Instalação
@@ -99,7 +99,7 @@ python3 meta_publicar.py campanha.json --confirmar # cria campanha, conjunto e a
 - **Cada mudança aplicada vai para `<projeto>/logs/meta-acoes.jsonl`**, com id para `desfazer`.
 - **Respeita o projeto (cliente) ativo** e recusa IDs de outra conta de anúncios.
 - **O que é publicado nasce PAUSADO.** Ativar é outro comando com confirmação (`meta_acoes.py ativar ... --confirmar`).
-- `meta_publicar.py` cobre objetivos tráfego, leads e vendas (site, com pixel), imagem ou vídeo. Formulário instantâneo, mensagens/WhatsApp, carrossel e catálogo ficam com a skill `meta-campaign-launcher`. Os payloads foram testados com a rede simulada; se a sua conta pedir campos novos da Graph API, acrescente-os em `campanha_extra`, `conjunto_extra`, `targeting_extra` ou `criativo_extra` no `campanha.json` (aparecem no resumo; não podem trocar status, orçamento, público, objetivo ou página). Interesse que não bate exatamente com o nome pedido é marcado APROXIMADO e só é criado com `--aceitar-aproximado`. Se uma chamada terminar sem resposta, o item pode ter sido criado ou alterado: o comando lê de volta quando consegue e, quando não, registra como incerto e manda conferir com `python3 meta_acoes.py listar` ou pelo Claude Code/Codex (MCP da Meta), sem abrir o Gerenciador.
+- `meta_publicar.py` cobre objetivos tráfego, leads e vendas (site, com pixel), imagem ou vídeo. Formulário instantâneo, mensagens/WhatsApp, carrossel e catálogo ficam com a skill `meta-campaign-launcher` pelo MCP da Meta, que só conecta no Claude Code; no Codex, crie essas campanhas no Gerenciador de Anúncios. Os payloads foram testados com a rede simulada; se a sua conta pedir campos novos da Graph API, acrescente-os em `campanha_extra`, `conjunto_extra`, `targeting_extra` ou `criativo_extra` no `campanha.json` (aparecem no resumo; não podem trocar status, orçamento, público, objetivo ou página). Interesse que não bate exatamente com o nome pedido é marcado APROXIMADO e só é criado com `--aceitar-aproximado`. Se uma chamada terminar sem resposta, o item pode ter sido criado ou alterado: o comando lê de volta quando consegue e, quando não, registra como incerto e manda conferir com `python3 meta_acoes.py listar` ou lendo pelo MCP da Meta (no Claude Code), sem abrir o Gerenciador.
 - A variável `ZX_TPA_VIDEO_TIMEOUT` (padrão 600 s) controla quanto esperar a Meta processar o vídeo.
 
 ## Operação avançada: VPS, API da Meta e painel de agência
@@ -124,7 +124,7 @@ Funciona igual no Claude Code e no Codex, em macOS, Windows e Linux.
 - **Pixel ZX LAB hardcoded em demo**: aluno deve substituir pelo pixel próprio em E1 — setup pergunta.
 - **Conflito com creative-roas-dashboard**: se aluno tem outro fetcher Meta rodando, E9 detecta e oferece pular meta-fetch.plist (evita duplicar chamadas API).
 - **Decide() exige amostra ≥1.2× da meta**: ads com gasto baixo aparecem como "amostra insuficiente". Espere 24-72h pra acumular dados antes de decidir.
-- **Token Meta persiste em `~/.operacao-ia/config/meta.env` (chmod 600)**: System User Tokens não expiram automaticamente. Se token for invalidado (troca de senha, desautorização), rode `python3 setup/setup_meta_oauth.py --renew`.
+- **Token Meta persiste em `~/.operacao-ia/config/meta.env` (chmod 600)**: a validade do System User Token é a que você escolhe ao gerar (prefira "Nunca", quando a Meta oferecer). Se expirar ou for invalidado (troca de senha, desautorização), rode `python3 setup/setup_meta_oauth.py --renew`.
 - **Uninstall disponível**: `python3 setup/setup_uninstall.py` reverte o setup. Opção [A] preserva skills, [B] remove tudo.
 - **Vários clientes ou várias contas de anúncios: uma conta, um projeto por cliente.** Você usa o Tráfego Pago Automatizado em todos os seus clientes com a mesma conta do Claude, criando um projeto diferente para cada cliente; não precisa comprar nem instalar de novo por cliente. Cada projeto tem a própria pasta (configuração Meta, perfil de campanhas, dashboards, logs e briefings), a própria porta de dashboard (o primeiro projeto segue em `8888`; os novos usam `8889`, `8890`...) e os próprios agendamentos. Trocar de projeto nunca sobrescreve o outro. Quem já instalou e só atualiza (`git pull`) continua exatamente como está: o projeto padrão é a pasta `~/.operacao-ia` de sempre, sem migração e sem perder dado.
   Para configurar o segundo cliente, peça ao Claude ou rode:

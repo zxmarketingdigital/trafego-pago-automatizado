@@ -83,7 +83,8 @@ def main():
         print("   → mostra plano de realocação")
         print()
         print("3. Mostre os outputs ao aluno e pergunte se quer aplicar 1 mudança")
-        print("   (via mcp__meta-official__ads_update_entity)")
+        print("   (python3 <pasta do projeto>/scripts/meta/meta_acoes.py orcamento <id> <valor>:"
+              "\n    mostra o plano, aplica com --confirmar)")
         print()
         print("Após mostrar outputs:")
         print("  python3 setup/setup_e8_test_analyzer.py --mark-done")

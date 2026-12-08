@@ -4,7 +4,7 @@ Setup 6 — Etapa 6 (Test): cria campanha DEMO em DRAFT.
 
 Imprime instruções pro Claude invocar `meta-campaign-launcher` com template
 DEMO pré-preenchido baseado em meta_perfil.json. Não cria diretamente —
-o Claude executa via tool calls do MCP oficial Meta.
+o Claude executa via tool calls do MCP oficial Meta (Claude Code) ou pela Graph API com meta_publicar.py (Codex, sem MCP).
 
 Salva flag em <projeto>/config/setup6_progress.json (padrão: ~/.operacao-ia) quando completa.
 """

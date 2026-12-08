@@ -24,7 +24,7 @@ Usa o token do System User (Via B da Etapa 1) que está em `<pasta do projeto>/c
 
 1. Confira que existe `<pasta do projeto>/scripts/meta/meta_publicar.py`. Se não, rode (da pasta do repositório) `python3 setup/setup_acoes_meta.py`: ele só copia scripts e confere a conexão, não altera nada na conta Meta.
 2. Página do Facebook: se `META_PAGE_ID` estiver vazio no `meta.env`, liste as páginas que o token enxerga, só leitura: `GET https://graph.facebook.com/v21.0/me/accounts?fields=id,name` (mesma versão do `GRAPH_BASE` de `fetch_metrics.py`) com o mesmo `META_ACCESS_TOKEN`, lido do `meta.env` dentro do próprio comando, sem exibi-lo na tela nem no chat. Se vier vazio, peça ao aluno o ID da página. Se houver mais de uma, mostre a lista numerada, e grave a escolhida em `META_PAGE_ID`.
-3. Pixel: mesmo passo 3 do item 1 abaixo, pela Graph API direta.
+3. Conta e pixel: a conta de anúncios é `META_AD_ACCOUNT_ID` do `meta.env` (gravada na Etapa 1). Se estiver vazia, rode `python3 setup/setup_meta_oauth.py --set-account act_<id>` da pasta do repositório com o ID que o aluno passar. Para objetivo `leads` ou `vendas`, se `META_PIXEL_ID` estiver vazio, liste os pixels da conta, só leitura: `GET https://graph.facebook.com/v21.0/act_<META_AD_ACCOUNT_ID>/adspixels?fields=id,name` (mesmo cuidado com o token). Se houver mais de um, mostre a lista e grave o escolhido em `META_PIXEL_ID`; se não houver nenhum, avise que leads e vendas precisam de pixel e ofereça `trafego`.
 4. Os comandos a seguir rodam em `<pasta do projeto>/scripts/meta`. Neste caminho, NÃO use as perguntas da seção 2 nem as seções 1, 3 e 5 (elas são do MCP). Pergunte assim:
    ```
    1) O QUE você quer?

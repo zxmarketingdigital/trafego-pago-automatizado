@@ -38,7 +38,7 @@ Usa o token do System User (Via B da Etapa 1) que está em `<pasta do projeto>/c
    4) QUAL CRIATIVO? Caminho de uma imagem (.jpg/.png) ou vídeo (.mp4/.mov),
       com o texto, o título, o link de destino e o botão. É obrigatório aqui.
    ```
-   Depois monte o `campanha.json` com `python3 meta_publicar.py --exemplo > campanha.json`.
+   Depois gere o modelo com `python3 meta_publicar.py --exemplo > campanha.json` e **preencha o arquivo com as respostas do aluno** (objetivo, orçamento diário, países, idade, gênero, interesses, caminho do criativo, texto, título, link e botão). Nada do exemplo pode sobrar: confira no resumo do passo 5 que cada valor é o que o aluno escolheu. Página e pixel não vão no arquivo: vêm do `meta.env`.
 5. Mostre o resumo sem criar nada (`python3 meta_publicar.py campanha.json`) e só crie com o sim do aluno (`--confirmar`). Tudo nasce PAUSADO, como no fluxo pelo MCP. Os detalhes estão na skill `meta-publicar-criativo`, que é o mesmo script.
 6. **O que só existe pelo MCP:** formulário instantâneo (lead form da Meta), `[2] Levar pra conversa` (WhatsApp/Direct) e criar sem criativo (`pular`). Sem MCP, diga isso ao aluno com clareza e ofereça: (a) a mesma campanha com destino para o site (`trafego`/`leads`), ou (b) criar essa parte no Gerenciador de Anúncios, ou (c) rodar esta skill no Claude Code, onde o MCP funciona. Nunca diga que criou o que não criou.
 

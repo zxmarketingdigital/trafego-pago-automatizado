@@ -20,7 +20,7 @@ from report_formatter import assemble_report, render_whatsapp  # noqa: E402
 NOW = datetime(2026, 11, 21, 12, tzinfo=timezone.utc)
 
 
-def _project(tmp, version="v21.0", token="TOKEN_FALSO", name="default"):
+def _project(tmp, version="v21.0", token="falso", name="default"):
     base = Path(tmp)
     p = tpa_paths.Paths(name, base)
     for d in (p.config_dir, p.scripts_meta, p.dashboards, p.logs):
@@ -132,7 +132,7 @@ class CheckProjectTest(unittest.TestCase):
             self.assertIn("/v21.0/me", calls[0][0])
             saved = json.loads((p.dashboards / "api-status.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["status"], "ok")
-            self.assertNotIn("TOKEN_FALSO", json.dumps(saved))
+            self.assertNotIn("falso", json.dumps(saved))
 
     def test_critical_when_meta_serves_another_version(self):
         with tempfile.TemporaryDirectory() as tmp:

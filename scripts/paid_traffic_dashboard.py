@@ -35,6 +35,15 @@ def _json_for_script(data):
             .replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"))
 
 
+def _api_status():
+    """api-status.json (gravado por check_api_version.py) vai inline no HTML: sem fetch, abre via file://."""
+    try:
+        data = json.loads((DASH_DIR / "api-status.json").read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
+
+
 def main():
     tpl = find_template()
     if not tpl:
@@ -52,6 +61,7 @@ def main():
 
     template = tpl.read_text(encoding="utf-8")
     generated = 0
+    api_status = _api_status()
     for jf in jsons:
         try:
             data = json.loads(jf.read_text(encoding="utf-8"))
@@ -62,6 +72,9 @@ def main():
         html = template.replace(
             "/*__JSON_DATA__*/",
             f"window.PAID_TRAFFIC_DATA = {_json_for_script(data)};"
+        ).replace(
+            "/*__API_STATUS__*/",
+            f"window.PAID_API_STATUS = {_json_for_script(api_status)};"
         ).replace(
             "<!--__GENERATED_AT__-->",
             f"Atualizado: {data.get('generated_at', '')}"

@@ -353,7 +353,7 @@ def sobe_video(ctx, arquivo, out, sleep=time.sleep, relogio=time.monotonic):
 
 
 def publica(ctx, plano, interesses, out=print, sleep=time.sleep):
-    """Executa as 6 etapas. Devolve (ids, erro|None); ids tem o que já foi criado."""
+    """Executa as 6 etapas. Devolve (ids, erro ou None); ids tem o que já foi criado."""
     ids = {}
     conta = ctx.conta
     try:

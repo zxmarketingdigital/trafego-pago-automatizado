@@ -394,7 +394,7 @@ class TestOutrosBordas(Base):
     def test_token_do_ambiente_do_shell_nao_vale(self):
         from unittest import mock
         self.paths.meta_env.write_text("META_AD_ACCOUNT_ID=%s\n" % CONTA, encoding="utf-8")
-        with mock.patch.dict(os.environ, {"META_ACCESS_TOKEN": "EAAdeoutrocliente"}):
+        with mock.patch.dict(os.environ, {"META_ACCESS_TOKEN": "example-token-outro-cliente"}):
             with self.assertRaises(meta_acoes.AcaoErro):
                 meta_acoes.montar_contexto(api=None, paths=self.paths)
 

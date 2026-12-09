@@ -337,9 +337,9 @@ class RefreshTest(unittest.TestCase):
 
 class PassFourTest(unittest.TestCase):
     def test_redaction_covers_dict_and_json_forms(self):
-        for text in ("{'app_secret': 'abc123def456ghi'}", '{"client_secret":"abc123def456ghi"}',
-                     "appsecret_proof=abc123def456ghi", 'x {\\"access_token\\":\\"abc123def456ghi\\"}'):
-            self.assertNotIn("abc123def456ghi", da._redact(text))
+        for text in ("{'app_secret': 'example-valor-falso'}", '{"client_secret":"example-valor-falso"}',
+                     "appsecret_proof=example-valor-falso", 'x {\\"access_token\\":\\"example-valor-falso\\"}'):
+            self.assertNotIn("example-valor-falso", da._redact(text))
 
     def test_total_is_partial_when_a_client_has_no_data(self):
         with tempfile.TemporaryDirectory() as tmp:

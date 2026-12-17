@@ -542,7 +542,7 @@ Bonus (instalacao opcional, cada um no seu proprio tempo):
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Voce acabou de plugar trafego pago direto no Codex.
-Conheca o ZX Control completo — mentoria semanal + todos os setups:
+Conheca o ZX Control completo, com todos os setups:
 👉 https://zxlab.com.br/mission-control
 
 Nos vemos no proximo setup!

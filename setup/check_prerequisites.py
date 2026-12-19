@@ -18,17 +18,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from setup_base_s6 import check_gh, check_python  # noqa: E402
 
 
-def check_claude_cli():
+def check_ia():
+    """Comando `claude` ou `codex` no terminal. Não bloqueia: quem instala pelo
+    aplicativo do Claude (aba Code) ou do Codex pode não ter nenhum dos dois."""
     if shutil.which("claude"):
-        print("✅ Claude Code instalado")
-        return True
-    print("❌ Claude Code não encontrado no PATH — instale em https://claude.com/claude-code")
-    return False
+        print("✅ Claude Code instalado (comando `claude`)")
+    elif shutil.which("codex"):
+        print("✅ Codex instalado (comando `codex`)")
+    else:
+        print("⚠️  Comandos `claude` e `codex` não encontrados no terminal. Se você usa o aplicativo")
+        print("    do Claude (aba Code) ou do Codex, está tudo certo: pode seguir por ele.")
+        print("    Se ainda não tem nenhum dos dois: https://claude.com/download")
+    return True  # não bloqueia
 
 
 def main():
     print("Pré-requisitos do setup Tráfego Pago Automatizado\n")
-    resultados = [check_python(), check_gh(), check_claude_cli()]
+    resultados = [check_python(), check_gh(), check_ia()]
     print()
     if all(resultados):
         print("Tudo pronto. Pode seguir com: python3 setup/setup_base_s6.py")

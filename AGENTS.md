@@ -101,6 +101,8 @@ Antes da Via A, confira se o servidor já está registrado. Se `mcp__meta-offici
 
 Confirme com `claude mcp list`: `meta-official` tem que aparecer. Sem esse passo a Via A falha com "tool não encontrada".
 
+> **Aluno no aplicativo do Claude, sem o comando `claude`:** se `claude mcp add` responder "command not found" ou "não é reconhecido", não mande o aluno instalar nada pelo terminal. **Pule a Via A e siga pela Via B** (token de System User): métricas, dashboards, relatórios, criar campanha para o site e mudar orçamento funcionam pela Graph API, igual no Codex. Formulário instantâneo da Meta e campanha que leva para conversa (WhatsApp/Direct) só existem pela Via A: se o aluno pedir, diga isso com clareza e siga o passo 6 da seção Graph API da skill `meta-campaign-launcher`.
+
 **Via A — MCP oficial (preferida):**
 - Disparar `mcp__meta-official__authenticate`
 - Receber URL OAuth, aluno autoriza no browser

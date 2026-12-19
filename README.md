@@ -6,12 +6,28 @@ Conecte seu gerenciador de anúncios do Meta ao Claude Code e automatize a opera
 
 - macOS (recomendado), Windows 10/11 nativo ou Linux. No Windows, os comandos usam `python` em vez de `python3` (lá `python3` é o atalho da Microsoft Store).
 - Python 3.9+
-- Claude Code ou Codex. No Claude Code, a Etapa 1 conecta o MCP oficial da Meta (`mcp.facebook.com/ads`) por OAuth. No Codex, a Meta não libera esse MCP (o login volta `Dynamic registration is not available for this client`), então a Etapa 1 usa o token de System User e tudo roda pela Graph API: métricas, dashboards, relatórios, criar campanha e ajustar orçamento
+- Git
+- Claude Code ou Codex, pelo aplicativo ou pelo terminal. No Claude Code, a Etapa 1 conecta o MCP oficial da Meta (`mcp.facebook.com/ads`) por OAuth. No Codex, a Meta não libera esse MCP (o login volta `Dynamic registration is not available for this client`), então a Etapa 1 usa o token de System User e tudo roda pela Graph API: métricas, dashboards, relatórios, criar campanha e ajustar orçamento. No aplicativo do Claude sem o comando `claude`, vale o mesmo caminho do token. Só pelo MCP: formulário instantâneo da Meta e campanha que leva para conversa (WhatsApp/Direct)
 - Conta Meta Business + Ad Account ativa
 
 ## Instalação
 
-> **Onde rodar:** cole os 3 comandos abaixo no **terminal do seu computador** (Terminal no Mac, PowerShell no Windows). Não cole no Claude do navegador nem no chat do app do Claude: ali o Claude não tem acesso ao seu computador e responde que "não consegue clonar nem instalar". O último comando (`claude`) abre o Claude Code, e a partir dele o setup roda sozinho.
+### Pelo aplicativo (recomendado, sem terminal)
+
+1. Instale o aplicativo do Claude (https://claude.com/download), entre com a sua conta paga e abra a aba **Code**. No Codex, use o aplicativo do Codex (https://openai.com/codex/). O chat comum e o Claude do navegador não servem: ali a IA não tem acesso ao seu computador e responde que "não consegue clonar nem instalar".
+2. No Windows, o aplicativo do Claude precisa do Git. Se ele avisar, instale por https://git-scm.com/downloads/win e abra o aplicativo de novo.
+3. Crie uma pasta vazia no computador e selecione essa pasta no aplicativo.
+4. Escreva na conversa:
+
+   ```
+   Duplica esse repositório aqui e instala pra mim: https://github.com/zxmarketingdigital/trafego-pago-automatizado
+   ```
+
+5. Quando terminar, na mesma conversa, escreva **`INICIAR SETUP`**. Se a IA disser que não encontrou o setup, escreva `Entra na pasta que você acabou de baixar` e repita `INICIAR SETUP`.
+
+### Pelo terminal (se preferir)
+
+No terminal do seu computador (Terminal no Mac, PowerShell no Windows), com o Git e o comando `claude` (ou `codex`) instalados:
 
 ```bash
 git clone https://github.com/zxmarketingdigital/trafego-pago-automatizado
@@ -19,7 +35,7 @@ cd trafego-pago-automatizado
 claude
 ```
 
-Ao abrir o Claude, ele vai aguardar você digitar **`INICIAR SETUP`** para começar.
+No Codex, troque a última linha por `codex`. Quando a IA abrir, digite **`INICIAR SETUP`**.
 
 A partir daí o setup é guiado — 10 etapas, cada uma com explicação + execução + validação.
 

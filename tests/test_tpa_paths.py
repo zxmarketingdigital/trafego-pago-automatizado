@@ -433,7 +433,9 @@ class HardeningTest(unittest.TestCase):
         env = dict(os.environ, HOME=str(home), OPERACAO_IA_HOME=str(home / "op"))
         env.pop("TPA_PROJECT", None)
         bad = "EAAG" + "a" * 50 + "$(touch /tmp/tpa-pwn)"
-        r = subprocess.run([sys.executable, str(REPO / "setup" / "setup_meta_oauth.py"), "--set-token", bad],
+        r = subprocess.run([sys.executable, "-c",
+                            "import sys; sys.path.insert(0, sys.argv[1]); import setup_meta_oauth as s; "
+                            "sys.exit(s.write_token(sys.argv[2]))", str(REPO / "setup"), bad],
                            env=env, capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0)
         self.assertFalse((home / "op" / "config" / "meta.env").exists())

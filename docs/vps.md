@@ -27,7 +27,7 @@ claude        # ou: codex
 
 Digite **`INICIAR SETUP`** e siga as etapas normalmente. Duas diferenças numa VPS sem navegador:
 
-1. **Etapa 1 (conectar a Meta):** o login por OAuth abre o navegador. Numa VPS use a **Via B**, o token de usuário do sistema: gere em `business.facebook.com/settings/system-users` (permissões `ads_management`, `ads_read`, `business_management`) e rode `python3 setup/setup_meta_oauth.py --renew`. O token fica em `meta.env` com permissão 600.
+1. **Etapa 1 (conectar a Meta):** o login por OAuth abre o navegador. Numa VPS use a **Via B**, o token de usuário do sistema: gere em `business.facebook.com/settings/system-users` (permissões `ads_management`, `ads_read`, `business_management`) e rode **você mesmo, no terminal do servidor, fora da conversa com a IA**, `python3 setup/setup_meta_oauth.py --renew --terminal`. Cole o token quando ele pedir (não aparece na tela). O token fica em `meta.env` com permissão 600.
 2. **Etapa 9 (agendamento):** no Linux o setup não usa LaunchAgent. Ele imprime as linhas de `cron` prontas para o seu projeto. Cole-as com `crontab -e`:
 
 ```
@@ -148,4 +148,4 @@ Ele também escuta só em `127.0.0.1`. O `--host-permitido` é o endereço públ
 
 - **Dashboard em branco:** o fetch ainda não rodou. Rode `bash ~/.operacao-ia/scripts/meta/run_fetch.sh` e recarregue.
 - **O `cron` não roda:** `systemctl status cron` e confira o log `~/.operacao-ia/logs/meta-fetch.cron.log`.
-- **Token recusado:** `python3 setup/setup_meta_oauth.py --renew`.
+- **Token recusado:** `python3 setup/setup_meta_oauth.py --renew --terminal`, no terminal do servidor, fora da conversa com a IA.

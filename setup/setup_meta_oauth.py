@@ -5,9 +5,10 @@ Setup 6 — Etapa 2: Conectar conta Meta (Facebook ADS)
 Fluxo de 2 vias:
 
   Via A (default): Claude tenta `mcp__meta-official__authenticate`.
-  Via B (fallback): aluno cola System User Token gerado em
+  Via B (fallback): aluno gera um System User Token em
     business.facebook.com/settings/system-users (permissões:
-    ads_management, ads_read, business_management).
+    ads_management, ads_read, business_management) e cola numa página
+    aberta neste computador. O token NUNCA passa pela conversa com a IA.
 
 O token vai pra `<projeto>/config/meta.env` (chmod 600; projeto padrão = `~/.operacao-ia`). Esta é a
 fonte de verdade pro fetcher autônomo (LaunchAgent).
@@ -18,11 +19,11 @@ Modos:
     — Imprime instruções pro Claude executar Via A.
 
   python3 setup_meta_oauth.py --renew
-    — Pula direto pro fluxo de colar token (Via B). Útil quando token
-      expirou.
+    — Pula direto pra Via B: abre a página local e espera o token (até
+      9 min). Útil quando token expirou.
 
-  python3 setup_meta_oauth.py --set-token <TOKEN>
-    — Grava META_ACCESS_TOKEN em meta.env (chmod 600).
+  python3 setup_meta_oauth.py --renew --terminal
+    — Servidor sem navegador: o próprio aluno roda no terminal dele.
 
   python3 setup_meta_oauth.py --set-account act_123456789
     — Grava META_AD_ACCOUNT_ID em meta.env.
@@ -43,6 +44,9 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import tpa_paths  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chave_segura  # noqa: E402
 
 _P = tpa_paths.active_paths()
 OPERACAO = _P.home
@@ -255,8 +259,8 @@ def cmd_validate():
     return 0
 
 
-def cmd_renew():
-    """Fluxo Via B — aluno cola System User Token."""
+def cmd_renew(terminal=False):
+    """Fluxo Via B — aluno cola o System User Token na página local, fora da conversa."""
     print("🔄 Renovação de token (Via B — System User Token)")
     print("=" * 60)
     print()
@@ -282,17 +286,14 @@ def cmd_renew():
     print("5. Validade do token: escolha 'Nunca' se a Meta oferecer essa opcao.")
     print("   A validade depende do que voce escolher ao gerar; se expirar,")
     print("   rode de novo: setup_meta_oauth.py --renew")
-    print("6. Copie o token e cole abaixo")
+    print("6. Copie o token e cole na página que abriu no navegador (nunca na conversa com a IA)")
     print()
     print("=" * 60)
     print()
-    try:
-        token = input("Cole o token aqui (ou ENTER pra cancelar): ").strip()
-    except (EOFError, KeyboardInterrupt):
-        print("\nCancelado.")
-        return 1
+    token = chave_segura.pedir_chave(
+        "Token da Meta", "Cole aqui o token que você gerou no Gerenciador de Negócios da Meta:",
+        terminal=terminal)
     if not token:
-        print("Cancelado.")
         return 1
     rc = write_token(token)
     if rc != 0:
@@ -375,6 +376,8 @@ def cmd_instructions():
     print("VIA B — System User Token (fallback):")
     print("  python3 setup/setup_meta_oauth.py --renew")
     print("  → guia o aluno a gerar token manual no Business Manager")
+    print("  → abre uma página neste computador: o aluno cola o token LÁ, nunca na conversa")
+    print("  → rode com limite de 10 minutos (o comando espera o aluno)")
     print("  → grava direto em meta.env (não precisa --sync-from-mcp)")
     print()
     print("APÓS QUALQUER VIA:")
@@ -394,25 +397,23 @@ def main():
                         help="Grava META_AD_ACCOUNT_ID em meta.env")
     parser.add_argument("--substituir-conta", action="store_true",
                         help="Com --set-account: troca a conta JÁ gravada neste projeto (sem isso, recusa)")
-    parser.add_argument("--set-token", metavar="TOKEN",
-                        help="Grava META_ACCESS_TOKEN em meta.env (chmod 600)")
     parser.add_argument("--renew", action="store_true",
-                        help="Fluxo Via B — aluno cola System User Token")
+                        help="Fluxo Via B — abre página local pro aluno colar o token (fora da conversa)")
+    parser.add_argument("--terminal", action="store_true",
+                        help="Com --renew, em servidor sem navegador: o próprio aluno roda no terminal dele")
     parser.add_argument("--sync-from-mcp", action="store_true",
                         help="Copia token do ~/.claude.json (MCP oficial) pra meta.env")
     parser.add_argument("--validate", action="store_true",
                         help="Valida token + meta.env (Graph API GET /me)")
     args = parser.parse_args()
 
-    if args.set_account or args.set_token or args.renew or args.sync_from_mcp:
+    if args.set_account or args.renew or args.sync_from_mcp:
         # quem grava credencial diz antes EM QUAL projeto está gravando
         tpa_paths.announce(_P, sys.stderr)
     if args.set_account:
         return write_account(args.set_account, args.substituir_conta)
-    if args.set_token:
-        return write_token(args.set_token)
     if args.renew:
-        return cmd_renew()
+        return cmd_renew(args.terminal)
     if args.sync_from_mcp:
         return cmd_sync_from_mcp()
     if args.validate:

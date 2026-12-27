@@ -2,7 +2,8 @@
 """
 Setup 6 — Uninstall
 
-Remove configs, LaunchAgents (no Windows, as tarefas do Agendador), dashboards
+Remove configs, LaunchAgents (no Windows, as tarefas do Agendador; no Linux, as
+linhas dos relatórios diários no crontab), dashboards
 e (opcional) skills do Setup 6
 DO PROJETO VIGENTE (padrão: ~/.operacao-ia; ou o projeto ativo / TPA_PROJECT).
 Nunca toca nos outros projetos. Reverte phase_completed 6→(fase anterior à instalação) em config.json
@@ -23,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import tpa_paths  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agenda_relatorio  # noqa: E402
 from setup_base_s6 import write_config_atomic  # noqa: E402
 
 _P = tpa_paths.active_paths()
@@ -88,10 +90,11 @@ def _label_loaded(label):
 
 
 def unregister_windows_tasks():
-    """Remove as 2 tarefas do Agendador DESTE projeto (nome exato; as de outros
+    """Remove as tarefas do Agendador DESTE projeto: as 2 da Etapa 9 e as dos
+    relatórios diários (nome exato; as de outros
     projetos têm outro sufixo e nunca são tocadas). Stop antes encerra o
     serve_dashboard_win.py que a tarefa subiu."""
-    names = tpa_paths.win_task_names(_P)
+    names = tpa_paths.win_task_names(_P) + agenda_relatorio.win_task_names(_P)
     try:
         present = tpa_paths.win_task_states(names)
     except Exception as e:
@@ -123,9 +126,26 @@ def unregister_windows_tasks():
         print(f"  ✓ Tarefa: {name}")
 
 
+def unregister_cron_reports():
+    """Remove do crontab só as linhas dos relatórios diários DESTE projeto."""
+    try:
+        removidas, manuais = agenda_relatorio.remover_cron(_P)
+    except (OSError, subprocess.SubprocessError, tpa_paths.TpaError) as e:
+        print(f"  ✗ Relatórios diários no cron: {e}")
+        PENDENCIAS.append("remover com 'crontab -e' as linhas com '# tpa-relatorio:' deste projeto, se houver")
+        return
+    print(f"  ✓ Relatórios diários no cron: {len(removidas)} linha(s) removida(s)" if removidas
+          else "  - Relatórios diários no cron: já removidos")
+    for linha in manuais:
+        PENDENCIAS.append(f"remover com 'crontab -e' a linha escrita à mão: {linha}")
+
+
 def unload_launchagents():
     if platform.system() == "Windows":
         unregister_windows_tasks()
+        return
+    if platform.system() == "Linux":
+        unregister_cron_reports()
         return
     if platform.system() != "Darwin":
         print("  - LaunchAgents (não-macOS, pulando)")
@@ -324,7 +344,7 @@ def main():
     print("Removendo…")
     print()
 
-    print("Agendador de Tarefas:" if platform.system() == "Windows" else "LaunchAgents:")
+    print({"Windows": "Agendador de Tarefas:", "Linux": "Cron:"}.get(platform.system(), "LaunchAgents:"))
     unload_launchagents()
     kill_dashboard_server()
 

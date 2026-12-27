@@ -137,18 +137,34 @@ _ps_quote = tpa_paths.ps_quote
 _run_powershell = tpa_paths.run_powershell
 
 
-def _win_action(pythonw, script):
+WIN_COMMON = ("$common = @{ StartWhenAvailable = $true; AllowStartIfOnBatteries = $true; "
+              "DontStopIfGoingOnBatteries = $true; MultipleInstances = 'IgnoreNew' }")
+
+
+def pythonw_path():
+    pythonw = Path(sys.executable).with_name("pythonw.exe")  # sem janela de console
+    return pythonw if pythonw.exists() else Path(sys.executable)
+
+
+def avisar_tarefa_de_outra_pasta(name, scripts_dir):
+    owner, action = tpa_paths.win_task_owner(name, scripts_dir)
+    if owner == "foreign":
+        print(f"⚠️  A tarefa '{name}' rodava outra instalação ({action[:120]}): passa a rodar esta. "
+              "O que já estiver em execução da outra pasta segue até ser encerrado.")
+    elif owner == "unknown":
+        print(f"⚠️  Não consegui conferir a tarefa '{name}': se ela existir, passa a rodar esta instalação.")
+
+
+def _win_action(pythonw, script, argumento=""):
     # -X utf8 é obrigatório: sem ele os JSON/HTML saem em cp1252 (definir PYTHONUTF8
     # dentro do script não adianta, o modo UTF-8 é decidido na partida do Python)
-    args = f'-X utf8 "{script}"'
+    args = f'-X utf8 "{script}"' + (f" {argumento}" if argumento else "")
     return (f"New-ScheduledTaskAction -Execute {_ps_quote(pythonw)} -Argument {_ps_quote(args)} "
             f"-WorkingDirectory {_ps_quote(script.parent)}")
 
 
 def install_windows():
-    pythonw = Path(sys.executable).with_name("pythonw.exe")  # sem janela de console
-    if not pythonw.exists():
-        pythonw = Path(sys.executable)
+    pythonw = pythonw_path()
     fetch = _P.scripts_meta / "run_fetch_win.py"
     serve = _P.scripts_meta / "serve_dashboard_win.py"
     missing = [f"{f.name} (rode a Etapa {etapa})" for f, etapa in ((fetch, 4), (serve, 5)) if not f.exists()]
@@ -158,16 +174,11 @@ def install_windows():
 
     fetch_name, dash_name = tpa_paths.win_task_names(_P)
     for name in (fetch_name, dash_name):
-        owner, action = tpa_paths.win_task_owner(name, _P.scripts_meta)
-        if owner == "foreign":
-            print(f"⚠️  A tarefa '{name}' rodava outra instalação ({action[:120]}): passa a rodar esta. "
-                  "O que já estiver em execução da outra pasta segue até ser encerrado.")
-        elif owner == "unknown":
-            print(f"⚠️  Não consegui conferir a tarefa '{name}': se ela existir, passa a rodar esta instalação.")
+        avisar_tarefa_de_outra_pasta(name, _P.scripts_meta)
     times = ",".join(_ps_quote(t) for t in WIN_FETCH_TIMES)
     script = f"""
 $ErrorActionPreference = 'Stop'
-$common = @{{ StartWhenAvailable = $true; AllowStartIfOnBatteries = $true; DontStopIfGoingOnBatteries = $true; MultipleInstances = 'IgnoreNew' }}
+{WIN_COMMON}
 $a = {_win_action(pythonw, fetch)}
 $t = @({times}) | ForEach-Object {{ New-ScheduledTaskTrigger -Daily -At $_ }}
 $s = New-ScheduledTaskSettingsSet @common -ExecutionTimeLimit (New-TimeSpan -Minutes 15)

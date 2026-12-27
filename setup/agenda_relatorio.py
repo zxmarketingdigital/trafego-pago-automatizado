@@ -7,6 +7,7 @@ Linux/WSL2: uma linha no crontab do usuário, sem tocar nas outras.
 Um agendamento por projeto: a tarefa leva o nome do projeto e a linha do cron é
 reconhecida pelo marcador E pela pasta do projeto. Rodar de novo atualiza, não duplica.
 """
+import contextlib
 import datetime
 import os
 import platform
@@ -135,7 +136,23 @@ def _ler_crontab():
     raise tpa_paths.TpaError(f"não consegui ler o crontab ({erro[:200] or 'sem mensagem'}); nada foi alterado")
 
 
-def _gravar_crontab(texto):
+@contextlib.contextmanager
+def _crontab_reservado(p):
+    """Um instalador por vez entre ler e gravar o crontab: dois ao mesmo tempo (e-mail e
+    WhatsApp) apagariam a linha um do outro. A trava é na própria pasta base."""
+    import fcntl  # só existe fora do Windows
+
+    pasta = os.open(str(p.base), os.O_RDONLY)
+    try:
+        fcntl.flock(pasta, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(pasta)
+
+
+def _gravar_crontab(texto, lido):
+    if _ler_crontab() != lido:  # a pessoa salvou um 'crontab -e' no meio do caminho
+        raise tpa_paths.TpaError("o crontab mudou durante a instalação; nada foi alterado, rode de novo")
     res = subprocess.run(["crontab", "-"], input=texto.encode("utf-8", "surrogateescape"),
                          capture_output=True, timeout=30)
     if res.returncode != 0:
@@ -146,6 +163,11 @@ def _gravar_crontab(texto):
 
 
 def _agendar_cron(p, base_label):
+    with _crontab_reservado(p):
+        return _agendar_cron_reservado(p, base_label)
+
+
+def _agendar_cron_reservado(p, base_label):
     nova = linha_cron(p, base_label)
     try:
         atual = _ler_crontab()
@@ -171,7 +193,7 @@ def _agendar_cron(p, base_label):
             saida.append(nova)
         texto = "\n".join(saida) + "\n"
         if texto != atual:
-            _gravar_crontab(texto)
+            _gravar_crontab(texto, atual)
     except (OSError, subprocess.SubprocessError, tpa_paths.TpaError) as exc:
         if isinstance(exc, FileNotFoundError):
             exc = "o comando 'crontab' não existe aqui (Ubuntu/Debian: sudo apt install cron)"
@@ -190,6 +212,13 @@ def _agendar_cron(p, base_label):
 def remover_cron(p):
     """Tira do crontab só as linhas dos relatórios DESTE projeto.
     Devolve (linhas removidas, linhas escritas à mão que ainda rodam os envios dele)."""
+    if not p.base.is_dir():
+        return [], []  # nunca instalado aqui
+    with _crontab_reservado(p):
+        return _remover_cron_reservado(p)
+
+
+def _remover_cron_reservado(p):
     try:
         atual = _ler_crontab()
     except FileNotFoundError:
@@ -198,5 +227,5 @@ def remover_cron(p):
     nossas = [linha for linha in linhas if any(_e_nossa(linha, p, b) for b in RELATORIOS)]
     manuais = [linha for linha in linhas if any(_e_manual(linha, p, b) for b in RELATORIOS)]
     if nossas:
-        _gravar_crontab("\n".join(linha for linha in linhas if linha not in nossas))
+        _gravar_crontab("\n".join(linha for linha in linhas if linha not in nossas), atual)
     return nossas, manuais

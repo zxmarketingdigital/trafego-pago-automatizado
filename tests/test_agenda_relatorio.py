@@ -42,7 +42,7 @@ socket.create_connection = socket.getaddrinfo = _travado
 """
 
 FALSO_CRONTAB = """
-import os, sys
+import os, sys, time
 d = os.environ["FALSO_DIR"]; arq = os.path.join(d, "crontab.txt"); modo = os.environ.get("FALSO_FALHA", "")
 if sys.argv[1:] == ["-l"]:
     if modo == "ler":
@@ -50,6 +50,11 @@ if sys.argv[1:] == ["-l"]:
     if not os.path.exists(arq):
         sys.exit("no crontab for aluno")
     sys.stdout.buffer.write(open(arq, "rb").read())
+    sys.stdout.flush()
+    if modo == "lento":
+        time.sleep(0.4)  # outro instalador teria tempo de gravar no meio
+    if modo == "editar":  # a pessoa salva uma linha logo depois da primeira leitura
+        open(arq, "ab").write(b"@daily nova\\n")
 elif sys.argv[1:] == ["-"]:
     dados = sys.stdin.buffer.read()
     if modo == "gravar" or (dados and not dados.endswith(b"\\n")):
@@ -99,7 +104,7 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
-        self.home = self.tmp / "José d'Ávila 100%"  # espaço, acento, aspa simples e %
+        self.home = self.tmp / "Usuário d'Água 100%"  # espaço, acento, aspa simples e %
         self.falso = self.tmp / "falso"
         self.bin = self.tmp / "bin"
         for pasta in (self.home, self.falso, self.bin, self.tmp / "py"):
@@ -251,6 +256,30 @@ class TestLinux(Base):
             self.assertIn("20 8 * * * ", res.stdout)  # linha pronta para colar à mão
             self.assertNotIn("agendado diariamente", res.stdout)
             self.assertEqual(self.crontab(), self.OUTRAS)
+
+    def test_dois_instaladores_ao_mesmo_tempo_nao_se_apagam(self):
+        self.preparar()
+        (self.falso / "crontab.txt").write_bytes(self.OUTRAS)
+        procs = [subprocess.Popen([sys.executable, str(REPO / "setup" / BONUS[b][0])], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=self.env(falha="lento"))
+                 for b in BONUS]
+        for proc in procs:
+            proc.stdin.write(b"s\n")
+            proc.stdin.flush()
+        for proc in procs:
+            saida, _ = proc.communicate(timeout=60)
+            self.assertEqual(proc.returncode, 0, saida.decode("utf-8"))
+        self.assertTrue(self.crontab().startswith(self.OUTRAS))
+        self.assertEqual(len(self.linhas()), 5)
+
+    def test_crontab_editado_no_meio_nao_e_sobrescrito(self):
+        self.preparar()
+        (self.falso / "crontab.txt").write_bytes(self.OUTRAS)
+        res = self.instalar("email", falha="editar")
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("mudou durante a instalação", res.stdout)
+        self.assertTrue(self.crontab().startswith(self.OUTRAS + b"@daily nova\n"))
+        self.assertNotIn(b"tpa-relatorio", self.crontab())
 
     def test_sem_crontab_instalado(self):
         self.preparar()

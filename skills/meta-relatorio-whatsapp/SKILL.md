@@ -111,7 +111,15 @@ Executar a partir da pasta clonada:
 python3 setup/setup_report_whatsapp.py
 ```
 
+Funciona em macOS, Windows e Linux/WSL2. No Windows, usar `python` em vez de `python3` neste e nos outros comandos.
+
 O instalador copia o formatter compartilhado e o emissor para `~/.operacao-ia/scripts/meta/`, mostra o `--dry-run` e pede confirmação. Confirmar somente depois de revisar. O job roda todos os dias às 8h20, depois do coletor das 8h05.
+
+O agendamento depende do sistema, sempre um por projeto e sem precisar de administrador:
+
+- **macOS:** LaunchAgent `com.zxlab.meta-report-whatsapp` (projeto nomeado: `com.zxlab.meta-report-whatsapp.<nome>`).
+- **Windows:** tarefa `ZXLab Meta Report WhatsApp` no Agendador de Tarefas (projeto nomeado: `ZXLab Meta Report WhatsApp - <nome>`). Roda com o usuário conectado; se o computador estava desligado às 8h20, envia quando a pessoa entrar.
+- **Linux/WSL2:** uma linha no `crontab` do usuário, terminada em `# tpa-relatorio:whatsapp:<projeto>` (`default` no projeto padrão). As outras linhas não são alteradas. Vale o relógio da máquina: numa VPS em UTC, 8h20 não é 8h20 no Brasil, então ajustar o fuso antes (`sudo timedatectl set-timezone America/Sao_Paulo`). Com o computador desligado ou o WSL2 fechado às 8h20, o relatório daquele dia não sai.
 
 Executar o instalador novamente atualiza e recarrega o mesmo job, sem duplicar.
 
@@ -120,7 +128,12 @@ Executar o instalador novamente atualiza e recarrega o mesmo job, sem duplicar.
 Verificar o job:
 
 ```bash
-launchctl list | grep com.zxlab.meta-report-whatsapp
+launchctl list | grep com.zxlab.meta-report-whatsapp              # macOS
+crontab -l | grep tpa-relatorio:whatsapp   # Linux/WSL2
+```
+
+```powershell
+Get-ScheduledTask -TaskName 'ZXLab Meta Report WhatsApp*' | Get-ScheduledTaskInfo   # Windows
 ```
 
 Enviar imediatamente:
@@ -136,6 +149,13 @@ tail -n 80 ~/.operacao-ia/logs/meta-report-whatsapp.stdout.log
 tail -n 80 ~/.operacao-ia/logs/meta-report-whatsapp.stderr.log
 ```
 
+No Windows (PowerShell), os arquivos são os mesmos:
+
+```powershell
+Get-Content "$HOME\.operacao-ia\logs\meta-report-whatsapp.stdout.log" -Tail 80 -Encoding UTF8
+Get-Content "$HOME\.operacao-ia\logs\meta-report-whatsapp.stderr.log" -Tail 80 -Encoding UTF8
+```
+
 ## 6. Quando não chegar
 
 1. Rodar `--dry-run` e corrigir exatamente as chaves listadas.
@@ -149,9 +169,19 @@ Nunca mostrar token, API key nem o número completo durante o diagnóstico.
 
 ## 7. Desinstalar
 
+No macOS:
+
 ```bash
 launchctl unload ~/Library/LaunchAgents/com.zxlab.meta-report-whatsapp.plist
 rm ~/Library/LaunchAgents/com.zxlab.meta-report-whatsapp.plist
 ```
+
+No Windows (PowerShell; em projeto nomeado, usar `'ZXLab Meta Report WhatsApp - <nome>'`):
+
+```powershell
+Unregister-ScheduledTask -TaskName 'ZXLab Meta Report WhatsApp' -Confirm:$false
+```
+
+No Linux/WSL2, rodar `crontab -e` e apagar só a linha terminada em `# tpa-relatorio:whatsapp:<projeto>`.
 
 Isso remove apenas o agendamento. Para remover também os scripts, apagar `send_whatsapp_report.py` somente se não for mais usado; manter `report_formatter.py` se o e-mail ainda estiver ativo.

@@ -77,7 +77,15 @@ Executar a partir da pasta clonada:
 python3 setup/setup_report_email.py
 ```
 
+Funciona em macOS, Windows e Linux/WSL2. No Windows, usar `python` em vez de `python3` neste e nos outros comandos.
+
 O instalador copia o formatter e o emissor para `~/.operacao-ia/scripts/meta/`, mostra um `--dry-run` e pede confirmação. Confirmar somente depois de revisar. O job roda todos os dias às 8h20, depois do coletor das 8h05.
+
+O agendamento depende do sistema, sempre um por projeto e sem precisar de administrador:
+
+- **macOS:** LaunchAgent `com.zxlab.meta-report-email` (projeto nomeado: `com.zxlab.meta-report-email.<nome>`).
+- **Windows:** tarefa `ZXLab Meta Report Email` no Agendador de Tarefas (projeto nomeado: `ZXLab Meta Report Email - <nome>`). Roda com o usuário conectado; se o computador estava desligado às 8h20, envia quando a pessoa entrar.
+- **Linux/WSL2:** uma linha no `crontab` do usuário, terminada em `# tpa-relatorio:email:<projeto>` (`default` no projeto padrão). As outras linhas não são alteradas. Vale o relógio da máquina: numa VPS em UTC, 8h20 não é 8h20 no Brasil, então ajustar o fuso antes (`sudo timedatectl set-timezone America/Sao_Paulo`). Com o computador desligado ou o WSL2 fechado às 8h20, o relatório daquele dia não sai.
 
 Executar o instalador novamente é seguro: ele atualiza os arquivos e recarrega o mesmo job, sem duplicar.
 
@@ -86,7 +94,12 @@ Executar o instalador novamente é seguro: ele atualiza os arquivos e recarrega 
 Verificar se o job está carregado:
 
 ```bash
-launchctl list | grep com.zxlab.meta-report-email
+launchctl list | grep com.zxlab.meta-report-email              # macOS
+crontab -l | grep tpa-relatorio:email   # Linux/WSL2
+```
+
+```powershell
+Get-ScheduledTask -TaskName 'ZXLab Meta Report Email*' | Get-ScheduledTaskInfo   # Windows
 ```
 
 Enviar imediatamente:
@@ -102,6 +115,13 @@ tail -n 80 ~/.operacao-ia/logs/meta-report-email.stdout.log
 tail -n 80 ~/.operacao-ia/logs/meta-report-email.stderr.log
 ```
 
+No Windows (PowerShell), os arquivos são os mesmos:
+
+```powershell
+Get-Content "$HOME\.operacao-ia\logs\meta-report-email.stdout.log" -Tail 80 -Encoding UTF8
+Get-Content "$HOME\.operacao-ia\logs\meta-report-email.stderr.log" -Tail 80 -Encoding UTF8
+```
+
 ## 5. Quando não chegar
 
 1. Rodar o comando com `--dry-run` e corrigir todas as chaves listadas.
@@ -115,9 +135,19 @@ Nunca exibir `SMTP_PASSWORD` durante o diagnóstico.
 
 ## 6. Desinstalar
 
+No macOS:
+
 ```bash
 launchctl unload ~/Library/LaunchAgents/com.zxlab.meta-report-email.plist
 rm ~/Library/LaunchAgents/com.zxlab.meta-report-email.plist
 ```
+
+No Windows (PowerShell; em projeto nomeado, usar `'ZXLab Meta Report Email - <nome>'`):
+
+```powershell
+Unregister-ScheduledTask -TaskName 'ZXLab Meta Report Email' -Confirm:$false
+```
+
+No Linux/WSL2, rodar `crontab -e` e apagar só a linha terminada em `# tpa-relatorio:email:<projeto>`.
 
 Isso remove apenas o agendamento. Para remover também os scripts, apagar `send_email_report.py` somente se o relatório por e-mail não for mais usado; manter `report_formatter.py` se o WhatsApp ainda estiver ativo.

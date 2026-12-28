@@ -137,6 +137,7 @@ Funciona igual no Claude Code e no Codex, em macOS, Windows e Linux.
   ```
   (A Etapa 9 imprime essas linhas já prontas para o seu projeto. Em projeto nomeado, o caminho vira `$HOME/.operacao-ia/tpa-projetos/<nome>/scripts/meta/...` e cada linha termina com `# tpa:<nome>`; um projeto por vez, sem misturar.)
   No WSL2, o `@reboot` só dispara quando o WSL2 é iniciado (não junto com o Windows): rode `bash ~/.operacao-ia/scripts/meta/start_dashboard.sh &` depois de abrir o WSL2. No Windows nativo isso não se aplica, porque a tarefa `ZXLab Meta Dashboard` já sobe o dashboard no logon.
+- **Relatórios diários (Bônus 2 e 3)**: `setup/setup_report_email.py` e `setup/setup_report_whatsapp.py` agendam o envio das 8h20 nos três sistemas, depois da prévia e da confirmação: LaunchAgent no macOS, tarefa `ZXLab Meta Report Email` / `ZXLab Meta Report WhatsApp` no Windows e uma linha no `crontab` no Linux e no WSL2 (só ela é criada, trocada ou removida; vale o relógio da máquina). O `setup/setup_uninstall.py` remove os do projeto vigente.
 - **Pixel ZX LAB hardcoded em demo**: aluno deve substituir pelo pixel próprio em E1 — setup pergunta.
 - **Conflito com creative-roas-dashboard**: se aluno tem outro fetcher Meta rodando, E9 detecta e oferece pular meta-fetch.plist (evita duplicar chamadas API).
 - **Decide() exige amostra ≥1.2× da meta**: ads com gasto baixo aparecem como "amostra insuficiente". Espere 24-72h pra acumular dados antes de decidir.

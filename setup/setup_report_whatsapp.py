@@ -15,6 +15,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import tpa_paths  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agenda_relatorio  # noqa: E402
+
 _P = tpa_paths.active_paths()
 OPERACAO = _P.home
 SCRIPT_DST_DIR = _P.scripts_meta
@@ -69,16 +72,17 @@ def _install_plist() -> bool:
 
 
 def main() -> int:
-    if platform.system() != "Darwin":
-        print(f"❌ Este agendamento usa LaunchAgent do macOS; sistema: {platform.system()}.")
+    if platform.system() not in ("Darwin", "Windows", "Linux"):
+        print(f"❌ Este agendamento funciona em macOS, Windows e Linux; sistema: {platform.system()}.")
         return 1
+    mac = platform.system() == "Darwin"
 
     tpa_paths.announce(_P)
     SCRIPT_DST_DIR.mkdir(parents=True, exist_ok=True)
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     tpa_paths.sync_helper(SCRIPT_DST_DIR)  # scripts instalados acham o próprio projeto
     try:
-        for name in SCRIPT_NAMES:
+        for name in SCRIPT_NAMES + agenda_relatorio.scripts_extras():
             changed, dst = _copy_script(name)
             prefix = "✅ Instalado/atualizado" if changed else "⏭️  Já estava idêntico"
             print(f"{prefix}: {dst}")
@@ -112,10 +116,10 @@ def main() -> int:
     except (EOFError, KeyboardInterrupt):
         answer = ""
     if answer not in ("s", "sim", "y", "yes"):
-        print("Agendamento cancelado. Nenhum LaunchAgent foi instalado.")
+        print("Agendamento cancelado. " + ("Nenhum LaunchAgent foi instalado." if mac else "Nada foi agendado."))
         return 0
 
-    if not _install_plist():
+    if not (_install_plist() if mac else agenda_relatorio.agendar(_P, BASE_LABEL)):
         return 1
     print("✅ Relatório no WhatsApp agendado diariamente às 8h20.")
     return 0

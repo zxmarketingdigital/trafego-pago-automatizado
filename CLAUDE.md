@@ -114,11 +114,17 @@ Confirme com `claude mcp list`: `meta-official` tem que aparecer. Sem esse passo
 
 Use Via B se: está no **Codex**; `mcp__meta-official__authenticate` (ou o login do MCP) retornar `redirect_uris not registered` ou `Dynamic registration is not available for this client`; ou `ads_get_ad_accounts` voltar lista vazia:
 
+🔒 **O token nunca passa pela conversa.** Não peça para o aluno colar o token aqui, não o escreva em comando e não abra o `meta.env`. Se ele colar na conversa, não use: peça para revogar esse token na Meta, gerar outro e colar só na página que vai abrir.
+
+1. Antes de rodar, mostre ao aluno onde gerar o token: `business.facebook.com/settings/system-users` (permissões: ads_management, ads_read, business_management).
+2. Quando ele disser que copiou, avise: "Vou abrir uma página no seu navegador. Cole o token lá e clique em Guardar. Não cole aqui na conversa."
+3. Rode, com limite de **10 minutos** para o comando (ele espera o aluno):
+
 ```bash
 python3 setup/setup_meta_oauth.py --renew
 ```
 
-Aluno cola token gerado em `business.facebook.com/settings/system-users` (permissões: ads_management, ads_read, business_management). Salva direto em `meta.env` (chmod 600). Valida via `GET /me`. Não precisa `--sync-from-mcp` (token já vai pra meta.env).
+O token vai direto para `meta.env` (chmod 600) e é validado via `GET /me`. Não precisa `--sync-from-mcp`. Se o comando disser que a área restrita bloqueou a página, peça autorização para rodá-lo fora dela. Em servidor sem navegador, o próprio aluno roda o comando com `--terminal` no fim, no terminal dele, fora da conversa.
 
 **Após qualquer Via:**
 - `python3 setup/setup_meta_oauth.py --set-account act_<id>`
